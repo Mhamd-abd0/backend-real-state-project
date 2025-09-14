@@ -2,6 +2,7 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
+
 const cookieParser = require("cookie-parser");
 const rateLimit = require("express-rate-limit");
 const path = require("path");
@@ -43,13 +44,17 @@ app.get("/health", (_req, res) => {
 const PORT = process.env.PORT || 5000;
 
 // Start server after DB connection
-connectDb()
-  .then(() => {
+async function startServer() {
+  try {
+    await connectDb();
     app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
+      console.log(`🚀 Server running on port ${PORT}`);
+      console.log(`📊 Health check: http://localhost:${PORT}/health`);
     });
-  })
-  .catch((error) => {
-    console.error("Failed to connect to database:", error);
+  } catch (error) {
+    console.error("❌ Failed to start server:", error.message);
     process.exit(1);
-  });
+  }
+}
+
+startServer();
